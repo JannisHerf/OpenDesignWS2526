@@ -3,11 +3,20 @@ float angleSeconds;
 float angleSeconds2;
 float radius;
 
+int n;
+float rOuter;
+float rInner;
+
+
+int intervall = 500;
+
 
 boolean under30s = true;
 boolean under60s = true;
 
 int s = 0;
+int m = 0;
+int h = 45;
 int lastTime = 0; 
 int numberSize = 48;
 int segments = 20;
@@ -20,29 +29,50 @@ void setup() {
   fill(255, 255, 255, 100);
   textSize(48);
   
+  radius = height/3;
   angleSeconds = PI/30.0;
   angleSeconds2 = PI/15.0;
   x1 = 0;
   x2 = width;
   xs = x1;
   y1 = y2 = height/2;
-  ys = height/2;
-
+  ys = radius;
   
-  radius = height/2;
+  
+  rInner = radius;
+  rOuter = radius*2;
+  n = 180;
 }
 
 void draw() {
   
   background(200, 200, 220);
  
+ push();
+ translate(width/2, height/2);
+ beginShape();
+ fill(200, 100, 0);
+ noStroke();
+ for(int i = 0; i <= n-h*2; i++){
+   float angle = TWO_PI* i/n;
+   float x = cos(angle) * (rOuter);
+   float y = sin(angle) * (rOuter);
+   vertex(x,y);
+ }
  
-  
-  
+ for(int i = n-h*2 ; i >= 0; i--){
+   float angle = TWO_PI* i/n;
+   float x = cos(angle) * rInner;
+   float y = sin(angle) * rInner;
+   vertex(x,y);
+ }
+ 
+ endShape(CLOSE);
+ pop();
+ 
+ 
  //Erste Hälfte
   push();
-  
-  
   translate(x1, y1);
   fill(255, 255, 255, 100);
   if(under30s){
@@ -51,7 +81,7 @@ void draw() {
     rotate(-angleSeconds * s);
   }
   noStroke();
-  arc(0, 0, height, height, -HALF_PI, HALF_PI);
+  arc(0, 0, radius*2, radius*2, -HALF_PI, HALF_PI);
   
   for(int i = 0; i <= 30; i++){
     float angle = PI / 30 * i - HALF_PI;
@@ -61,6 +91,7 @@ void draw() {
     if(i % 2 == 0);{
     size = 10;
     }
+   
     fill(0);
     ellipse(xt, yt, size, size);
   }
@@ -70,8 +101,10 @@ void draw() {
     float xt = cos(angle) * radius;
     float yt = sin(angle) * radius;
     
+    push();
     fill(0);
     text(str(i), xt, yt);
+    pop();
   }
   pop();
   
@@ -82,7 +115,7 @@ void draw() {
   translate(x2, y2);
   noStroke();
   rotate(-angleSeconds * s);
-  arc(0, 0, height, height, HALF_PI, 3*HALF_PI);
+  arc(0, 0, radius*2, radius*2, HALF_PI, 3*HALF_PI);
    for(int i = 1; i <= 6; i++){
     float angle = PI / 6 * i + HALF_PI;
     float xt = cos(angle) * radius;
@@ -98,13 +131,25 @@ void draw() {
 
   translate(x1, y1);
   strokeWeight(10);
-  rotate(angleSeconds2 *s);
-  line(0, 0, 0, -radius);
+  rotate(angleSeconds2 * s);
+  //line(0, 0, 0, -radius);
+  fill(0, 0, 255);
+  noStroke();
+  //ellipse(0,-radius+50/2, 50,50);
   pop();
+  
+  push();
+  translate(x1, y1);
+  rotate(PI/360*frameCount);
+  fill(0, 0, 255);
+  noStroke();
+  ellipse(0,-radius+50/2,20,20);
+  pop();
+  
  
  //Sekunden Berechnung
  int currentTime = millis();
-  if (currentTime - lastTime >= 1000) { // 1000 ms = 1 Sekunde
+  if (currentTime - lastTime >= intervall) { // 1000 ms = 1 Sekunde
      if(s == 30){
       under30s = false;
       }
@@ -118,7 +163,7 @@ void draw() {
       xs = x1;
     }
     if(!under30s && under60s){
-     //angleSeconds2 = PI/30.0;
+     angleSeconds2 = PI/30.0;
     }
     
     lastTime = currentTime;
